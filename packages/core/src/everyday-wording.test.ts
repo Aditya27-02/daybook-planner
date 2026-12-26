@@ -18,7 +18,7 @@ describe("sentences as people type them", () => {
     ["bought shoes for 60 euros at Deichmann", money("Deichmann", 6000)],
     ["20 euro bei Rewe ausgegeben", money("Rewe", 2000)],
     ["refund of 15 euro from Amazon", { type: "create-money-entry", kind: "refund", amountMinor: 1500, shop: "Amazon" }],
-    ["got 200 euro from mom", { type: "clarify", offerFallback: "got 200 euro from mom" }],
+    ["got 200 euro from mom", { type: "clarify", question: "Did you get this or pay it?" }],
     ["applied to Siemens today", { type: "update-job", company: "Siemens", stage: "applied" }],
     ["got an interview at Bosch on 7 january 10am", { type: "update-job", company: "Bosch", stage: "interview", interviewAt: "2027-01-07T09:00:00.000Z" }],
     ["which companies havent replied", { type: "query-silent" }],

@@ -1,5 +1,6 @@
 import { hereRegion, moneyCodes, plainRupees } from "./region.js";
 import { detectPromptInjection } from "./email.js";
+import { moneySentence, readIncome } from "./income.js";
 import { isValidIsoDate } from "./time.js";
 import type { Task } from "./types.js";
 
@@ -565,7 +566,9 @@ export function parseMoneyChatText(
     merchantCategories?: Record<string, string>;
   },
 ): ParsedMoneyCandidate | null {
-  const trimmed = spendingSentence(input.trim());
+  const income = readIncome(input);
+  if (income?.direction === "unclear") return null;
+  const trimmed = income ? moneySentence(income, income.direction) : spendingSentence(input.trim());
   if (!trimmed || trimmed.length > 300) return null;
   const now = options?.now ?? new Date();
   const defaultCurrency = options?.defaultCurrency ?? hereRegion().currency;
