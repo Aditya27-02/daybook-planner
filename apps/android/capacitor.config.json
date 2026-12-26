@@ -1,0 +1,11 @@
+{
+  "appId": "app.daybook.personal",
+  "appName": "Daybook",
+  "webDir": "../web/dist",
+  "loggingBehavior": "none",
+  "plugins": {
+    "App": {
+      "disableBackButtonHandler": true
+    }
+  }
+}

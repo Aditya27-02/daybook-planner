@@ -1,0 +1,3 @@
+(async()=>{const out={};for(const d of await indexedDB.databases()){const db=await new Promise((ok,no)=>{const r=indexedDB.open(d.name);r.onsuccess=()=>ok(r.result);r.onerror=no});for(const s of db.objectStoreNames){out[d.name+"/"+s]=await new Promise((ok)=>{const r=db.transaction(s).objectStore(s).count();r.onsuccess=()=>ok(r.result)})}db.close()}
+out.learned=JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>/memory/.test(k)&&/chat/.test(k))??"")??"[]").length;out.keys=Object.keys(localStorage).length;
+out.junk=/undefined|NaN|Invalid Date|\[object/.test(document.body.innerText);out.main=!!document.querySelector("main")?.innerText.trim();out.crash=/Reload Daybook/.test(document.body.innerText);return JSON.stringify(out)})()

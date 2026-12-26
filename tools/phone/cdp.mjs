@@ -1,0 +1,10 @@
+import { execFileSync } from "node:child_process";
+const adb = process.argv[2];
+const pid = execFileSync(adb, ["shell", "pidof app.daybook.personal"], { encoding: "utf8" }).trim();
+execFileSync(adb, ["forward", "tcp:9444", `localabstract:webview_devtools_remote_${pid}`]);
+const pages = await (await fetch("http://127.0.0.1:9444/json")).json();
+const ws = new WebSocket(pages.find((p) => p.type === "page").webSocketDebuggerUrl);
+await new Promise((ok) => (ws.onopen = ok));
+let text = ""; for await (const c of process.stdin) text += c;
+ws.onmessage = ({ data }) => { const m = JSON.parse(data); if (m.id === 1) { console.log(JSON.stringify(m.result?.result?.value ?? m, null, 1)); process.exit(0); } };
+ws.send(JSON.stringify({ id: 1, method: "Runtime.evaluate", params: { expression: text, awaitPromise: true, returnByValue: true } }));

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.npm-cache/
+*.log
+.dev.vars
+.env*
+.wrangler/
+test-results/
+playwright-report/
+.refs/
+
+# Private planning notes. What everyone needs belongs in AGENTS.md
+.context/

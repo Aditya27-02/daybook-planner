@@ -1,0 +1,15 @@
+name: Idea
+description: Something Daybook should be able to do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do that you cannot do now?
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How could it look or work?
+      description: Daybook stays free, and personal data stays on the phone. The rules are in AGENTS.md.

@@ -1,0 +1,28 @@
+name: Daybook misunderstood a sentence
+description: The chat did something else than you meant
+labels: [bug, chat]
+body:
+  - type: input
+    id: sentence
+    attributes:
+      label: What did you write?
+      description: Please replace real names and addresses with made-up ones.
+      placeholder: dentist next friday 9ish
+    validations:
+      required: true
+  - type: input
+    id: did
+    attributes:
+      label: What did Daybook do?
+    validations:
+      required: true
+  - type: input
+    id: meant
+    attributes:
+      label: What did you mean?
+    validations:
+      required: true
+  - type: input
+    id: country
+    attributes:
+      label: Your country and time zone, if it matters

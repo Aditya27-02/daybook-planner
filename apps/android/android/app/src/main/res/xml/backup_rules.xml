@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="sharedpref" path="daybook_keys.xml" />
+    <exclude domain="sharedpref" path="daybook_reminders.xml" />
+    <exclude domain="sharedpref" path="daybook_health_tokens.xml" />
+    <exclude domain="sharedpref" path="daybook_geofences.xml" />
+    <exclude domain="sharedpref" path="daybook_email_secrets.xml" />
+    <exclude domain="sharedpref" path="daybook_phone.xml" />
+    <exclude domain="sharedpref" path="daybook_visits.xml" />
+    <exclude domain="sharedpref" path="daybook_widget.xml" />
+    <exclude domain="sharedpref" path="daybook_sheets_secrets.xml" />
+    <exclude domain="sharedpref" path="daybook_ai_model.xml" />
+    <exclude domain="file" path="models/" />
+</full-backup-content>

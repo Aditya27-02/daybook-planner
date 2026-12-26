@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Daybook</string>
+    <string name="title_activity_main">Daybook</string>
+    <string name="package_name">app.daybook.personal</string>
+    <string name="custom_url_scheme">app.daybook.personal</string>
+    <string name="widget_name">Daybook</string>
+    <string name="widget_description">Your day in order, with a button to add something</string>
+    <string name="widget_add">Add or ask</string>
+    <string name="widget_empty">Nothing more here. Open Daybook to update.</string>
+</resources>

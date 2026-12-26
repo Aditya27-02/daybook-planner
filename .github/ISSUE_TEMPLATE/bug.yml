@@ -1,0 +1,21 @@
+name: Something does not work
+description: An error, or Daybook did something wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, and what happened?
+      description: Please replace real names, addresses, mails, money and health data with made-up ones.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Phone and Android version, or browser

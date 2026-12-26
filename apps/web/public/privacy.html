@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Daybook privacy</title>
+    <style>
+      body {
+        font: 17px/1.6 system-ui, sans-serif;
+        max-width: 780px;
+        margin: 40px auto;
+        padding: 0 20px;
+        background: #f6f5f0;
+        color: #25332c;
+      }
+      a {
+        color: #2d5237;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 24px 0;
+        font-size: 15px;
+      }
+      th,
+      td {
+        border: 1px solid #c9cfc7;
+        padding: 10px 12px;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: #e9ece6;
+      }
+      .wrap {
+        overflow-x: auto;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #171d19;
+          color: #e5ebe4;
+        }
+        a {
+          color: #a7d1b0;
+        }
+        th,
+        td {
+          border-color: #3c483f;
+        }
+        th {
+          background: #222b25;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Privacy</h1>
+    <p>
+      Daybook is built for one person on iPhone and Android. It has no ads, no
+      analytics, no third-party trackers, and no commercial accounts. Export a
+      JSON backup from Settings before clearing browser site data.
+    </p>
+    <div class="wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Data type</th>
+            <th>Where it lives</th>
+            <th>Synced?</th>
+            <th>Sent to AI?</th>
+            <th>How to delete it</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              Tasks, projects, events, habits, reminders, job applications,
+              planning settings, and learned behavior stats
+            </td>
+            <td>This device (IndexedDB <code>daybook-local</code>)</td>
+            <td>
+              Off by default. If you connect your own Cloudflare Worker sync
+              server, encrypted with AES-256-GCM before leaving this device; the
+              server sees ciphertext, opaque IDs, timestamps, and hashes only.
+            </td>
+            <td>
+              Only task ID, title, done, and locked status are passed to the
+              optional on-device Android model in Chat. Never sent online.
+            </td>
+            <td>
+              Delete individual items in the app, reset learning in Insights,
+              clear browser/app site data, or delete the remote vault from
+              Settings &rarr; Sync.
+            </td>
+          </tr>
+          <tr>
+            <td>Chat phrase memory (Learned from you)</td>
+            <td>This device (<code>localStorage</code>) and JSON backups</td>
+            <td>No (device-local)</td>
+            <td>Up to 5 matching examples are passed to the optional on-device model.</td>
+            <td>Erase items or clear all memory in Chat, or clear site data.</td>
+          </tr>
+          <tr>
+            <td>Optional on-device AI model file (Android only)</td>
+            <td>
+              Private app folder (<code>files/models</code>) on the phone.
+              Downloaded from Hugging Face only when you tap Download (or
+              chosen from your own file) and checked by exact size and SHA-256
+              fingerprint. Looking up a model link sends only that model’s name.
+            </td>
+            <td>No (excluded from Android backup and device sync)</td>
+            <td>
+              This is the AI. It runs on the phone without internet access and
+              may read your plan, jobs, spending, usual places, nights and
+              steps to answer you. Nothing is sent to an online AI.
+            </td>
+            <td>Tap Remove next to the model in Settings or Chat, or uninstall the app.</td>
+          </tr>
+          <tr>
+            <td>
+              Watch health summary (steps, sleep start/end, heart rate,
+              exercise)
+            </td>
+            <td>
+              Health Connect on Android and, after you grant access,
+              optional snapshot in IndexedDB settings. Missing data stays
+              unknown, never zero. iPhone has no HealthKit access.
+            </td>
+            <td>
+              Only if you enable two-phone sync (AES-256-GCM encrypted).
+            </td>
+            <td>Never.</td>
+            <td>
+              Revoke Health Connect permissions in Android Settings, delete the
+              data in Health Connect, or clear site data / delete sync vault.
+            </td>
+          </tr>
+          <tr>
+            <td>Saved places and location history</td>
+            <td>
+              This device (IndexedDB <code>locations</code> store). Background
+              geofences are Android-only and asked separately after foreground
+              location; iPhone web apps read location only while open. No map
+              API or key is used.
+            </td>
+            <td>No (device-local)</td>
+            <td>Never.</td>
+            <td>
+              Remove places or use “Delete location history” in Settings &rarr;
+              Places and location.
+            </td>
+          </tr>
+          <tr>
+            <td>Shared/pasted email text and job-email proposals</td>
+            <td>Parsed in memory into a confirmation preview; no copy kept.</td>
+            <td>No (only items you explicitly confirm and save are stored).</td>
+            <td>No (parsed deterministically on device).</td>
+            <td>Cancel the preview or delete any task/event/job you saved.</td>
+          </tr>
+          <tr>
+            <td>
+              Optional Gmail read-only token or IMAP app password (Android only)
+            </td>
+            <td>
+              Encrypted in Android Keystore-backed SharedPreferences
+              (<code>daybook_email_secrets.xml</code>), excluded from Android
+              cloud backup and device transfer. Never logged.
+            </td>
+            <td>No</td>
+            <td>No</td>
+            <td>
+              Use Disconnect in Settings &rarr; Email (revokes access and wipes
+              stored credentials) or uninstall the app.
+            </td>
+          </tr>
+          <tr>
+            <td>
+              Imported job tracker spreadsheets (CSV, TSV, XLSX, or read-only
+              Google Sheets) and remembered column mappings
+            </td>
+            <td>
+              Files and sheets are parsed on this device (one-way read-only;
+              Daybook never writes back). Imported rows live in IndexedDB
+              <code>jobs</code>; remembered column mappings live in IndexedDB
+              <code>settings</code>. Optional Google Sheets read-only token
+              (Android only, scope <code>spreadsheets.readonly</code>) lives
+              encrypted in Keystore-backed SharedPreferences
+              (<code>daybook_sheets_secrets.xml</code>), excluded from backup.
+            </td>
+            <td>
+              Imported job rows and mappings sync only if you enable two-phone
+              sync (AES-256-GCM encrypted). Sheets tokens never sync.
+            </td>
+            <td>Never (parsed deterministically on device).</td>
+            <td>
+              Delete imported jobs in Job search, clear site data, or uninstall
+              the Android app to wipe any stored Sheets token.
+            </td>
+          </tr>
+          <tr>
+            <td>
+              Career growth feed (Learn): chosen topics, reviewed sources,
+              saved/dismissed feedback, and last weekly digest
+            </td>
+            <td>
+              This device (IndexedDB <code>learn</code> store). Refreshing sends
+              <strong>topic words only</strong> to official free APIs/RSS feeds
+              (arXiv, MIT OpenCourseWare, MDN, freeCodeCamp, Hugging Face Papers,
+              DEV Community) with no API keys
+              and no personal data (never your name, jobs, notes, health,
+              location, or finances).
+            </td>
+            <td>No (device-local)</td>
+            <td>
+              Never receives personal data. Optional summarization receives only
+              a clean public abstract/description; otherwise falls back to a
+              brief excerpt.
+            </td>
+            <td>
+              Remove topics, use “Reset feed learning” in Learn, or clear site
+              data.
+            </td>
+          </tr>
+          <tr>
+            <td>
+              Study material from links you share, and usual places (stays,
+              payment places, camera photo positions, and your exported Google
+              Maps Timeline if you add one)
+            </td>
+            <td>
+              This device. A shared link is opened once, without signing in, on
+              its own site (for example Instagram or YouTube). Stays are stored
+              encrypted on the Android phone. To name a shop, only its point is
+              sent to the free map search Photon; the place where you sleep is
+              never looked up. Outing ideas send the destination’s position to
+              Photon, Overpass and Open-Meteo.
+            </td>
+            <td>Study material: yes, encrypted, if sync is on. Places: no.</td>
+            <td>
+              The AI on the phone may read them. It has no internet access, and
+              nothing is sent to an online AI.
+            </td>
+            <td>
+              Delete a study card in Learn; use “Forget all places” in Places
+              &amp; ideas.
+            </td>
+          </tr>
+          <tr>
+            <td>
+              Money and spending records (expenses, refunds, split items,
+              recurring bills, budgets, learned shop categories, and optional
+              saved bill originals)
+            </td>
+            <td>
+              This device (IndexedDB <code>money</code> store). Bills, PDFs,
+              photos, and bank CSVs are read on this device only (PDFs with
+              local <code>pdfjs-dist</code>; photos with Android ML Kit or
+              browser <code>tesseract.js</code>). Raw original files are kept
+              only if you explicitly turn on “Keep original bill files”.
+              Optional fingerprint/PIN lock on Android.
+            </td>
+            <td>
+              <strong>Off by default.</strong> Only syncs (AES-256-GCM
+              encrypted) if you explicitly turn on “Include Money in end-to-end
+              encrypted sync”. Raw original files never sync.
+            </td>
+            <td>
+              Only to the AI on your phone, for example when you ask about
+              your spending. Sums are worked out by Daybook. Money data is
+              never sent to feeds, logs, or any online AI.
+            </td>
+            <td>
+              Delete individual items, reset learned categories, or use “Delete
+              all money data” inside Money.
+            </td>
+          </tr>
+          <tr>
+            <td>Smart-home lights settings (no SmartThings token)</td>
+            <td>
+              This device (<code>localStorage</code> key
+              <code>daybook.lights.v1</code>). Triggers a local Android
+              notification (“Daybook Lights Off”) linked once in Samsung Modes
+              and Routines.
+            </td>
+            <td>No</td>
+            <td>No</td>
+            <td>Turn off in Settings &rarr; Lights or clear site data.</td>
+          </tr>
+          <tr>
+            <td>Encryption keys and device token</td>
+            <td>
+              Browser IndexedDB (<code>sync</code> store) and on Android
+              hardware-backed Android Keystore, excluded from cloud backup.
+            </td>
+            <td>
+              Never sent to the server in plaintext. Only wrapped with a
+              one-time pairing code during pairing.
+            </td>
+            <td>Never.</td>
+            <td>
+              Disconnect sync or delete the server vault in Settings &rarr; Sync,
+              or clear site data / uninstall.
+            </td>
+          </tr>
+            <tr>
+              <td>Phone calendar, chosen apps’ notifications, calendar files in
+                Downloads, and when the phone was unlocked at night (Android)</td>
+              <td>Read on the phone. Appointments are not copied. Notifications
+                wait encrypted for up to 3 days, and messages with codes or
+                passwords are never kept.</td>
+              <td>No</td>
+              <td>No</td>
+              <td>More → Check-up, or Android settings. The address of an
+                appointment is sent to the free Transitous timetable only when
+                you tap “Plan the way”.</td>
+            </tr>
+            <tr>
+              <td>Automatic backup (Android)</td>
+              <td>The last 7 files, encrypted with your password, on the
+                phone</td>
+              <td>No</td>
+              <td>No</td>
+              <td>Delete the files in Documents → Daybook</td>
+            </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      <strong>Platform notes:</strong> Android notifications use exact alarms
+      with an inexact fallback when denied and reschedule after reboot. The
+      iPhone companion never requests notification permission and never sends
+      alerts.
+    </p>
+    <p><a href="/">Back to Daybook</a></p>
+  </body>
+</html>
