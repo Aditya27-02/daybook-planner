@@ -140,6 +140,12 @@ const SPOKEN_AMOUNTS: Record<string, string> = {
   thirty: "30", dreißig: "30", forty: "40", vierzig: "40", "forty-five": "45", sixty: "60", ninety: "90",
 };
 const HOUR_SRC = `\\d{1,2}|${SPOKEN_HOURS.flat().sort((a, b) => b.length - a.length).join("|")}`;
+// Only these are read as minutes in "5 to 9" and "10 past 8".
+const CLOCK_MINUTES: Record<string, number> = {
+  "5": 5, five: 5, "fünf": 5, "10": 10, ten: 10, zehn: 10, "20": 20, twenty: 20, zwanzig: 20,
+  "25": 25, "twenty-five": 25, "twenty five": 25, "fünfundzwanzig": 25,
+};
+const CLOCK_MINUTES_SRC = Object.keys(CLOCK_MINUTES).sort((a, b) => b.length - a.length).join("|");
 const AMOUNT_SRC = Object.keys(SPOKEN_AMOUNTS).sort((a, b) => b.length - a.length).join("|");
 const DAYS_SRC = "mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|montags|dienstags|mittwochs|donnerstags|freitags|samstags|sonntags";
 // JavaScript's \b does not know letters like ü and ö.
@@ -176,6 +182,19 @@ export function writeOutTimes(input: string): string {
   text = text.replace(
     edge(`at\\s+(${HOUR_SRC})\\s+(ten|fifteen|twenty|thirty|forty-five|forty|fifty)`),
     (whole, hour: string, minute: string) => (hourOf(hour) <= 12 ? `at ${clock(hourOf(hour), Number(minutes[minute.toLowerCase()]))}` : whole),
+  );
+  // Only after "at" or "um": "from 5 to 9" stays a time span, and so does "at 5 to 9:30".
+  text = text.replace(
+    edge(`(at|um)\\s+(${CLOCK_MINUTES_SRC})\\s+(to|past|vor|nach)\\s+(${HOUR_SRC})(\\s?[ap]m)?(?![:.]\\d|\\s?%)`),
+    (whole, at: string, minute: string, side: string, hour: string, meridiem: string = "") => {
+      const h = hourOf(hour);
+      const m = CLOCK_MINUTES[minute.toLowerCase()]!;
+      if (h > 24) return whole;
+      if (!/^(?:to|vor)$/i.test(side)) return `${at} ${clock(h, m)}${meridiem}`;
+      // "5 to 12pm" is just before noon, so it is 11:55am.
+      const half = h === 12 ? meridiem.replace(/[ap](?=m)/i, (x) => (x.toLowerCase() === "a" ? "p" : "a")) : meridiem;
+      return `${at} ${clock(h - 1, 60 - m)}${half}`;
+    },
   );
   text = swap(text, `(?:at\\s+)?half\\s+past\\s+(${HOUR_SRC})`, (h) => `at ${clock(h, 30)}`);
   text = swap(text, `(?:at\\s+)?(?:a\\s+)?quarter\\s+past\\s+(${HOUR_SRC})`, (h) => `at ${clock(h, 15)}`);
