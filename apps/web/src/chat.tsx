@@ -1125,8 +1125,12 @@ export function ChatScreen({
                 day: "numeric",
                 month: "short",
               }).format(dateObj);
+      const windowClock = (hour: number) => {
+        const minutes = Math.round(hour * 60);
+        return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+      };
       const windowText = task.preferredHours
-        ? ` (${String(task.preferredHours.start).padStart(2, "0")}:00–${String(task.preferredHours.end).padStart(2, "0")}:00)`
+        ? ` (${windowClock(task.preferredHours.start)}–${windowClock(task.preferredHours.end)})`
         : "";
       const repeat = task.recurrence
         ? `, repeats ${describeRecurrence(task.recurrence)}`
