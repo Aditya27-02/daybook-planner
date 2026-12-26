@@ -54,7 +54,8 @@ export function chooseCountry(country?: string): void {
   chosen = country && MONEY_OF[country] ? country : undefined;
 }
 
-export const hereRegion = (): Region => (chosen ? regionOf(chosen) : regionFor(Intl.DateTimeFormat().resolvedOptions().timeZone));
+export const hereRegion = (zone?: string): Region =>
+  chosen ? regionOf(chosen) : regionFor(zone ?? Intl.DateTimeFormat().resolvedOptions().timeZone);
 
 /** Codes that are also English words count only where that money is used. */
 const WORDS = new Set(["ALL", "TRY", "MAD", "COP", "TOP"]);

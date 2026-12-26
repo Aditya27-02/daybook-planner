@@ -13,6 +13,22 @@ const settings = async (page: Page) => {
   await tab(page, "Settings");
 };
 
+test("US slash dates follow the saved country but use the phone's clock", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-23T09:00:00+01:00"));
+  await fakePhone(page);
+  await page.goto("/");
+  await settings(page);
+  await page.getByLabel("Country").selectOption("US");
+  await expect(page.getByRole("main")).toContainText("Sets your money (USD)");
+  await page.reload();
+
+  await tab(page, "Chat");
+  await say(page, "doctor on 12/31 at 10am");
+  await expect(page.getByRole("log")).toContainText("Thu 31 Dec, 10:00");
+  await say(page, "doctor on 2/30 at 10am");
+  await expect(page.locator(".chat-assistant").last()).toContainText("“2/30” does not exist");
+});
+
 test("The country can be changed, is kept, and can follow the clock again", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-12-24T09:00:00+01:00"));
   await fakePhone(page);

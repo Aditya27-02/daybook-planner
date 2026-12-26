@@ -1116,14 +1116,14 @@ export function buildTimedTaskOrEvent(
   },
 ): ChatAction | null {
   const tz = resolveTimeZone(zone);
-  const wrong = impossibleWhen(rawText);
+  const dt = parseNaturalDateTime(rawText, now, tz);
+  const wrong = impossibleWhen(rawText) ?? dt.invalidDate;
   if (wrong) {
     return {
       type: "clarify",
       question: `“${wrong}” does not exist. Say it again with the right ${/:|^\d+$/.test(wrong) ? "time" : "day"}.`,
     };
   }
-  const dt = parseNaturalDateTime(rawText, now, tz);
   const title = cleanTaskTitle(dt.rest);
   if (!title) return null;
   if (title.length > maxFieldLength) {
