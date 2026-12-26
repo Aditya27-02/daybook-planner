@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { parseChatAction } from "@daybook/core";
+import { assert, describe, expect, it } from "vitest";
 import { exportIcs, importIcs, validateBackup } from "./transfer.js";
 
 const validSettings = {
@@ -72,6 +73,25 @@ const validBackup = {
 describe("portable data transfer", () => {
   it("accepts a complete valid backup", () => {
     expect(validateBackup(validBackup)).toEqual({ ...validBackup, chatMemory: [] });
+  });
+
+  it.each([
+    ["21:20", 21],
+    ["22:30", 22],
+    ["23:59", 23],
+  ])("accepts a backup with a tonight task created at %s", (time, start) => {
+    const now = new Date(`2026-12-22T${time}:00+01:00`);
+    const action = parseChatAction("pick up parcel tonight", now, [], [], "Europe/Berlin");
+    assert(action.type === "create-task");
+    const task = {
+      ...validBackup.tasks[0],
+      title: action.title,
+      preferredHours: action.preferredHours,
+      scheduledDate: action.scheduledDate,
+    };
+
+    const restored = validateBackup({ ...validBackup, tasks: [task] });
+    expect(restored.tasks[0].preferredHours).toEqual({ start, end: 24 });
   });
 
   it("round trips validated personal chat examples and rejects damaged ones", () => {

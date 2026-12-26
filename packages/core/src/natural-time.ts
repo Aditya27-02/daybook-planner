@@ -1061,10 +1061,11 @@ export function parseNaturalDateTime(
       tm.time = { ...tm.time, hour: hour + 12, explicitMeridiem: true };
     }
   } else if (dateKind === "tonight" && !tm.window) {
-    const { hour, minute } = localClock(now, zone);
+    const { hour } = localClock(now, zone);
+    // Task preferences use whole hours. The planner starts at the current time.
     tm.window = hour < EVENING_WINDOW.end
       ? { ...EVENING_WINDOW }
-      : { start: hour + minute / 60, end: 24, label: EVENING_WINDOW.label };
+      : { start: hour, end: 24, label: EVENING_WINDOW.label };
   }
   if (!date && rec.monthDay) {
     const today = getLocalDateParts(now, zone);

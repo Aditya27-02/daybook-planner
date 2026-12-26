@@ -963,12 +963,12 @@ describe("spoken times", () => {
     expect(action).toMatchObject({ type: "create-task", preferredHours: { start: 18, end: 21 } });
     if (date) expect(action).toMatchObject({ scheduledDate: date });
   });
-  it("keeps only the remaining hours when tonight is already late", () => {
+  it("uses the current hour through midnight when tonight is already late", () => {
     const late = new Date("2026-12-22T21:30:00Z"); // 22:30 in Berlin
     expect(parseChatAction("pick up parcel tonight", late, [], [], "Europe/Berlin")).toMatchObject({
       type: "create-task",
       scheduledDate: "2026-12-22",
-      preferredHours: { start: 22.5, end: 24 },
+      preferredHours: { start: 22, end: 24 },
     });
   });
   it("keeps explicit hours when tonight is followed by a clock time", () => {
