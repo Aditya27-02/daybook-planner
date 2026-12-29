@@ -3,6 +3,18 @@ import { expect, test } from "@playwright/test";
 // Tuesday 22 December 2026, 11:55 Europe/Berlin (UTC+1)
 test.use({ timezoneId: "Europe/Berlin" });
 
+test("tonight shows the current hour through midnight after the usual evening window", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-22T21:30:00Z") });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Chat", exact: true }).click();
+
+  const input = page.getByLabel("Message Daybook");
+  await input.fill("pick up parcel tonight");
+  await input.press("Enter");
+
+  await expect(page.getByRole("log")).toContainText(/pick up parcel.*22:00–24:00/i);
+});
+
 test("everyday Chat sentences, respected times, German, navigation, undo, and reload", async ({
   page,
 }) => {

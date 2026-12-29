@@ -24,6 +24,8 @@ export type ParsedDateTimeResult = {
   rest: string;
 };
 
+const EVENING_WINDOW = { start: 18, end: 21, label: "evening" };
+
 const WEEKDAY_MAP: Record<string, number> = {
   sun: 0,
   sunday: 0,
@@ -657,7 +659,7 @@ export function extractTimeOfDay(text: string): {
   if (evening) {
     rest = rest.replace(evening[0], " ").replace(/\s+/g, " ").trim();
     return {
-      window: { start: 18, end: 21, label: "evening" },
+      window: { ...EVENING_WINDOW },
       rest,
     };
   }
@@ -1083,6 +1085,12 @@ export function parseNaturalDateTime(
     } else if (label && hour >= 1 && hour < 12) {
       tm.time = { ...tm.time, hour: hour + 12, explicitMeridiem: true };
     }
+  } else if (dateKind === "tonight" && !tm.window) {
+    const { hour } = localClock(now, zone);
+    // Task preferences use whole hours. The planner starts at the current time.
+    tm.window = hour < EVENING_WINDOW.end
+      ? { ...EVENING_WINDOW }
+      : { start: hour, end: 24, label: EVENING_WINDOW.label };
   }
   if (!date && rec.monthDay) {
     const today = getLocalDateParts(now, zone);

@@ -953,6 +953,28 @@ describe("spoken times", () => {
     ["remind me about the washing machine in twenty minutes", "12-22 10:20"],
     ["remind me to stretch in half an hour", "12-22 10:30"],
   ])("%s", (text, expected) => expect(start(text)).toBe(expected));
+  it.each([
+    ["pick up parcel tomorrow evening", "2026-12-23"],
+    ["pick up parcel this evening", undefined],
+    ["pick up parcel tonight", "2026-12-22"],
+    ["heute Abend Paket abholen", "2026-12-22"],
+  ])("keeps the evening hours in %s", (text, date) => {
+    const action = say(text);
+    expect(action).toMatchObject({ type: "create-task", preferredHours: { start: 18, end: 21 } });
+    if (date) expect(action).toMatchObject({ scheduledDate: date });
+  });
+  it("uses the current hour through midnight when tonight is already late", () => {
+    const late = new Date("2026-12-22T21:30:00Z"); // 22:30 in Berlin
+    expect(parseChatAction("pick up parcel tonight", late, [], [], "Europe/Berlin")).toMatchObject({
+      type: "create-task",
+      scheduledDate: "2026-12-22",
+      preferredHours: { start: 22, end: 24 },
+    });
+  });
+  it("keeps explicit hours when tonight is followed by a clock time", () => {
+    expect(start("call dad tonight at 8")).toBe("12-22 20:00");
+    expect(start("call dad tonight at 1")).toBe("12-23 01:00");
+  });
   it("repeats", () => {
     expect(say("take vitamins each morning at 8")).toMatchObject({ title: "take vitamins", recurrence: "FREQ=DAILY" });
     expect(say("water the flowers every other day")).toMatchObject({ recurrence: "FREQ=DAILY;INTERVAL=2" });
