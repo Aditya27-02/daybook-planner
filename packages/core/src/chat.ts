@@ -1,5 +1,6 @@
 import { findAddress, withoutAddress } from "./letter.js";
 import { spendingExample } from "./region.js";
+import { moneySentence, readIncome, type IncomeSentence } from "./income.js";
 import { hasLeftover, remindForSure, takeEnd } from "./sure-reminders.js";
 import { dayList, parseEverydayTalk, plainWording, severalTimes, typicalMinutes } from "./everyday-wording.js";
 import { parseOutingIntent, type OutingIntent } from "./outings.js";
@@ -2356,6 +2357,21 @@ export async function parseWithFallbackDetailed(
   return { ...result, action };
 }
 
+function readMoneyAction(text: string, now: Date): ChatAction | null {
+  const entry = parseMoneyChatText(text, { now });
+  if (!entry || entry.amountMinor === null) return null;
+  const { kind, amountMinor, currency, date, shop, category, confidence, confidenceReasons } = entry;
+  return { type: "create-money-entry", kind, amountMinor, currency, date, shop, category, confidence, confidenceReasons };
+}
+
+function askDirection(income: IncomeSentence, now: Date): ChatAction {
+  const choices = ([["I got it", "in"], ["I paid it", "out"]] as const).flatMap(([label, direction]) => {
+    const action = readMoneyAction(moneySentence(income, direction), now);
+    return action ? [{ label, action }] : [];
+  });
+  return { type: "clarify", question: "Did you get this or pay it?", choices };
+}
+
 async function parseSentence(
   said: string,
   model?: ChatModel,
@@ -2389,23 +2405,10 @@ async function parseSentence(
     if (each?.every((one) => one.type === "create-task" && one.fixedStart)) return { action: { type: "batch", actions: each.map((one) => withTypicalMinutes(one)) }, source: "rules" };
   }
   // Money entries never reach any AI model.
-  const moneyEntry = parseMoneyChatText(trimmed, { now });
-  if (moneyEntry && moneyEntry.amountMinor !== null) {
-    return {
-      source: "rules",
-      action: {
-        type: "create-money-entry",
-        kind: moneyEntry.kind,
-        amountMinor: moneyEntry.amountMinor,
-        currency: moneyEntry.currency,
-        date: moneyEntry.date,
-        shop: moneyEntry.shop,
-        category: moneyEntry.category,
-        confidence: moneyEntry.confidence,
-        confidenceReasons: moneyEntry.confidenceReasons,
-      },
-    };
-  }
+  const moneyAction = readMoneyAction(trimmed, now);
+  if (moneyAction) return { source: "rules", action: moneyAction };
+  const income = readIncome(trimmed);
+  if (income?.direction === "unclear") return { source: "rules", action: askDirection(income, now) };
   // Place reminders never reach any AI model.
   const placeReminder = parsePlaceReminder(politeFree);
   if (placeReminder) return { action: placeReminder, source: "rules" };

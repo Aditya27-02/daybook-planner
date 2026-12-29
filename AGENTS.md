@@ -59,7 +59,7 @@ A change that needs to break one of these starts with an issue, not with code.
 | Trips and when to leave | `trips.ts`, `away.ts`, `places.ts` |
 | Country, currency, holidays | `region.ts` |
 | Mails and letters | `email.ts`, `letter.ts` |
-| Money | `money.ts` |
+| Money | `money.ts`, `income.ts` (in or out) |
 | Steps, sleep, watch | `watch.ts`, `steps.ts`, `body.ts` |
 | The list of AI models | `ai-model.ts` |
 | Colours and layout | `apps/web/src/style.css` |

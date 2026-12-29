@@ -20,6 +20,7 @@ import {
   parseBillText,
   parseMoneyAmountMinor,
   parseMoneyChatText,
+  readIncome,
   parseMoneyDate,
   previousMonthKey,
   suggestCategory,
@@ -294,7 +295,9 @@ export function MoneyScreen({
     });
     if (!candidate) {
       setError(
-        "Could not understand that expense. Try “spent 12.40 at Aldi” or use the manual form.",
+        readIncome(text)?.direction === "unclear"
+          ? "Did you get this or pay it? Write “refund 20 €” if you got it, or “spent 20 €” if you paid it."
+          : "Could not understand that expense. Try “spent 12.40 at Aldi” or use the manual form.",
       );
       return;
     }

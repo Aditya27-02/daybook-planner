@@ -23,6 +23,7 @@ export * from "./sheet-import.js";
 export * from "./xlsx.js";
 export * from "./learn.js";
 export * from "./money.js";
+export * from "./income.js";
 export * from "./outings.js";
 export * from "./errands.js";
 export * from "./trips.js";

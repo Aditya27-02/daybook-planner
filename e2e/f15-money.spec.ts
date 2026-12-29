@@ -147,3 +147,33 @@ test("Money tracks text, PDF bill, CSV duplicate, refund, exact totals, recurrin
 
   expect(moneyLeaks).toEqual([]);
 });
+
+test("Chat reads pay as money in and asks when it cannot tell", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Chat", exact: true }).click();
+  const input = page.getByLabel("Message Daybook");
+  const log = page.getByRole("log");
+  const send = async (text: string) => {
+    await input.fill(text);
+    await input.press("Enter");
+  };
+
+  await send("salary 2500 €");
+  await expect(log).toContainText("Check this refund before saving: €2,500.00 at salary.");
+
+  await send("got 20 € from mum");
+  await expect(log).toContainText("Did you get this or pay it?");
+  await page.getByRole("button", { name: "I got it" }).click();
+  await expect(log).toContainText("Check this refund before saving: €20.00 at mum.");
+  await page.getByRole("button", { name: /save/i }).last().click();
+  await expect(log).toContainText("Saved refund €20.00 at mum");
+
+  await page.reload();
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: "Money", exact: true }).click();
+  await expect(page.locator(".money-entry-row").filter({ hasText: "mum" })).toContainText("Refund");
+
+  await page.getByLabel("Quick expense").fill("got 20 € from mum");
+  await page.getByRole("button", { name: "Check expense" }).click();
+  await expect(page.getByText("Did you get this or pay it?")).toBeVisible();
+});

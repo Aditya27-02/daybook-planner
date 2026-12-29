@@ -1,3 +1,4 @@
+import { readIncome } from "./income.js";
 import type { ChatAction } from "./chat.js";
 import { suggestCategory } from "./money.js";
 import { hereRegion } from "./region.js";
@@ -66,7 +67,7 @@ export function plainWording(input: string): string {
   if (refund) return `refund ${refund[1]} from ${refund[2]}`;
   text = text.replace(new RegExp(String.raw`^(?:ich habe |hab )?(${MONEY}) (bei|für|in) (.+?) (?:ausgegeben|bezahlt|gezahlt)$`, "iu"), "spent $1 $2 $3");
   const short = new RegExp(String.raw`^([\p{L}][\p{L}\p{N}&'.\- ]{1,40}?)[ :,]+(${MONEY}|\d{1,4}[.,]\d{1,2})(?: (${DAY_WORD}))?[.!]?$`, "iu").exec(text);
-  if (short && !/\b(?:owes?|schuldet)\b/i.test(short[1]) && !TO_DO.test(short[1]) && short[1].split(" ").length <= 4 && !/\b(?:at|um|for|from|to|by|every|until|till|is|was|are|costs?|under|over|about|how|what|meeting|meet|termin|train|zug)$/iu.test(short[1]) && !/^(?:spent|paid|refund\w*|returned|expense|how|what|i|my|is|did)\b/i.test(short[1])) {
+  if (short && !readIncome(input) && !/\b(?:owes?|schuldet)\b/i.test(short[1]) && !TO_DO.test(short[1]) && short[1].split(" ").length <= 4 && !/\b(?:at|um|for|from|to|by|every|until|till|is|was|are|costs?|under|over|about|how|what|meeting|meet|termin|train|zug)$/iu.test(short[1]) && !/^(?:spent|paid|refund\w*|returned|expense|how|what|i|my|is|did)\b/i.test(short[1])) {
     const amount = short[2].replace(/^(\d+[.,]\d)$/, "$10");
     const maybeDate = /^\d+[.,]\d$/.test(short[2]);
     // "gym 18.30" is a time. "aldi 23,40" and "lidl 8.90" are not.
@@ -140,7 +141,6 @@ export function parseEverydayTalk(text: string, tasks: Task[], find: (tasks: Tas
   if (twoShops && twoShops.length > 1 && /\b(?:and|und)\b|,\s/.test(said) && !/\b(?:at|um|from)\b/i.test(said)) return { type: "clarify", question: "I check one expense at a time, so that nothing is booked wrongly. Please send them one after the other." };
   const sent = /^(?:i(?:'ve| have)? )?(?:just )?applied (?:to|at|bei) ([^,]{2,80})$/i.exec(said);
   if (sent && !/\s(?:for|as|als)\s/i.test(sent[1]) && !/^\d+|\b(?:jobs?|positions?|roles?|tomorrow|today|yesterday)\b/i.test(sent[1])) return { type: "update-job", company: sent[1].trim(), stage: "applied" };
-  if (/^(?:i )?(?:just )?(?:got|received) (?:€ ?)?\d.*\bfrom\b/i.test(said)) return { type: "clarify", question: "Money in Daybook tracks what you spend, not what you receive. I can keep it as a note.", offerFallback: said };
   const train = /^(?:next |the next )?(?:train|bus|connection)s? (?:to|for) (.+)$/i.exec(said);
   if (train) return { type: "clarify", question: `Say “when should I leave for ${train[1]} tomorrow at 9?” and I look up the connection and remind you in time.` };
   const woke = /^(?:i )?(?:woke up|got up|was up) at (\d{1,2})(?:[:.](\d{2}))?(?: ?am)?$/i.exec(said);
