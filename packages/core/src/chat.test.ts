@@ -995,3 +995,41 @@ describe("unsure rules ask the phone AI", () => {
     for (const clear of ["buy milk tomorrow at 5pm", "dentist friday 3pm", "add Gym 45m", "call mum", "how much did I spend on food"]) expect((await ask(clear, {})).asked).toBe(0);
   });
 });
+
+describe("minutes to and past the hour", () => {
+  const now = new Date("2026-12-23T09:00:00Z"); // 10:00 in Berlin
+  const say = (text: string) => parseChatAction(text, now, [], [], "Europe/Berlin");
+  const local = (iso: string) => new Date(iso).toLocaleString("sv-SE", { timeZone: "Europe/Berlin" }).slice(5, 16);
+  it.each([
+    ["remind me at 5 to 9 to join the call", "join the call", "12-24 08:55"],
+    ["remind me at 10 to 8 to call mum", "call mum", "12-24 07:50"],
+    ["call mum at 10 past 8", "call mum", "12-24 08:10"],
+    ["um zehn vor acht Bus nehmen", "Bus nehmen", "12-24 07:50"],
+    ["remind me at five to nine to join the call", "join the call", "12-24 08:55"],
+    ["call mum at twenty-five past eight", "call mum", "12-24 08:25"],
+    ["um 20 nach 8 Bus nehmen", "Bus nehmen", "12-24 08:20"],
+    ["um fünfundzwanzig vor neun Bus nehmen", "Bus nehmen", "12-24 08:35"],
+    // Minutes to twelve, not a span from 10:00 to 12:00.
+    ["call mum at 10 to 12", "call mum", "12-23 11:50"],
+    ["call mum at 5 to 9pm", "call mum", "12-23 20:55"],
+    ["call mum at 5 to 9 am", "call mum", "12-24 08:55"],
+    ["call mum at 5 to 12pm", "call mum", "12-23 11:55"],
+    ["call mum at 5 to 9 tonight", "call mum", "12-23 20:55"],
+    ["call mum tonight at 10 past 8", "call mum", "12-23 20:10"],
+  ])("%s", (text, title, expected) => {
+    const action = say(text) as { title: string; fixedStart: string };
+    expect([action.title, local(action.fixedStart)]).toEqual([title, expected]);
+  });
+  it.each([
+    ["call mum from 5 to 9", "12-23 17:00", 240],
+    ["call mum from 3 to 4", "12-23 15:00", 60],
+    ["call mum at 5 to 9:30", "12-24 05:00", 270],
+    ["call mum at 3 to 4", "12-23 15:00", 60],
+  ])("stays a time span: %s", (text, expected, minutes) => {
+    const action = say(text) as { fixedStart: string; minutes: number };
+    expect([local(action.fixedStart), action.minutes]).toEqual([expected, minutes]);
+  });
+  it("leaves bare numbers without at alone", () => {
+    expect(say("call mum 5 to 9 tomorrow")).toMatchObject({ title: "call mum 5 to 9", scheduledDate: "2026-12-24" });
+  });
+});
