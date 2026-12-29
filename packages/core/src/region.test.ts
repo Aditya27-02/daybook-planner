@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { parseChatAction } from "./chat.js";
 import {
   allRegions, chooseCountry, emptyMoneyState, findAddress, formatMoneyMinor, hereRegion, parseBillText, parseMoneyAmountMinor, parseMoneyChatText, parseWithFallbackDetailed, plainRupees, readConnections,
   readSignal, regionFor, shopsShut, spendingExample, tripForSignal, type SavedTrip,
@@ -16,6 +17,40 @@ describe("where the phone is", () => {
   it("knows shut days only where shops really shut", () => {
     const christmas = new Date(2026, 11, 25, 12);
     expect([shopsShut(christmas, "DE"), shopsShut(christmas, "IN"), shopsShut(new Date(2026, 9, 3, 12), "IN")]).toEqual([true, false, false]);
+  });
+});
+
+describe("calendar dates in chat", () => {
+  const now = new Date("2026-12-23T12:00:00Z");
+  const say = (date: string, zone: string) => parseChatAction(`doctor on ${date} at 10am`, now, [], [], zone);
+
+  it.each([
+    ["America/New_York", "1/12", "2027-01-12T15:00:00.000Z"],
+    ["America/New_York", "12/31", "2026-12-31T15:00:00.000Z"],
+    ["America/New_York", "12.1.", "2027-01-12T15:00:00.000Z"],
+    ["America/New_York", "2/29/28", "2028-02-29T15:00:00.000Z"],
+    ["Europe/Berlin", "1/12", "2027-12-01T09:00:00.000Z"],
+    ["Asia/Kolkata", "1/12", "2027-12-01T04:30:00.000Z"],
+  ])("reads %s dates like %s", (zone, date, start) => {
+    expect(say(date, zone)).toMatchObject({ type: "create-event", title: "doctor", start });
+  });
+
+  it.each([
+    ["America/New_York", "2/30"],
+    ["America/New_York", "2/29/2027"],
+    ["Europe/Berlin", "31/4"],
+    ["Asia/Kolkata", "12/31"],
+  ])("asks about %s date %s instead of using today", (zone, date) => {
+    expect(say(date, zone)).toMatchObject({ type: "clarify", question: expect.stringContaining(date) });
+  });
+
+  it("uses the chosen country without changing the appointment's time zone", () => {
+    chooseCountry("US");
+    try {
+      expect(say("1/12", "Europe/Berlin")).toMatchObject({ start: "2027-01-12T09:00:00.000Z" });
+    } finally {
+      chooseCountry();
+    }
   });
 });
 

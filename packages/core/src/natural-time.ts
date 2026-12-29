@@ -1,3 +1,4 @@
+import { hereRegion } from "./region.js";
 import { isValidIsoDate, zonedDate } from "./time.js";
 
 export type LocalDateParts = { year: number; month: number; day: number };
@@ -10,6 +11,7 @@ export type ParsedTimeOfDay = {
 
 export type ParsedDateTimeResult = {
   date?: LocalDateParts;
+  invalidDate?: string;
   dateIso?: string;
   dateKind?: "today" | "tomorrow" | "weekday" | "calendar" | "tonight";
   time?: ParsedTimeOfDay;
@@ -669,6 +671,7 @@ export function extractDateClause(
   zone?: string,
 ): {
   date?: LocalDateParts;
+  invalidDate?: string;
   dateKind?: "today" | "tomorrow" | "weekday" | "calendar" | "tonight";
   rest: string;
 } {
@@ -730,18 +733,21 @@ export function extractDateClause(
     }
   }
 
-  // "31.12 at 20:00", "on 31.12", "31/12": the day always comes first here.
+  // Slashes follow the local date order. Dotted dates always start with the day.
   const bare = SHORT_DATE.exec(rest);
   if (bare) {
+    const slashes = bare[0].includes("/");
+    const monthFirst = slashes && hereRegion(zone).country === "US";
     const date = rollIfPast(
       bare[3] ? (bare[3].length === 2 ? 2000 : 0) + Number(bare[3]) : undefined,
-      Number(bare[2]),
-      Number(bare[1]),
+      Number(monthFirst ? bare[1] : bare[2]),
+      Number(monthFirst ? bare[2] : bare[1]),
     );
     if (date) {
       rest = rest.replace(bare[0], " ").replace(/\s+/g, " ").trim();
       return { date, dateKind: "calendar", rest };
     }
+    if (slashes) return { invalidDate: bare[0].slice(bare[0].indexOf(bare[1])), rest };
   }
 
   for (const [name, month, day] of HOLIDAYS) {
@@ -1111,6 +1117,7 @@ export function parseNaturalDateTime(
 
   return {
     ...(date ? { date, dateIso: formatIsoDateParts(date) } : {}),
+    ...(dt.invalidDate ? { invalidDate: dt.invalidDate } : {}),
     ...(dateKind ? { dateKind } : {}),
     ...(tm.time ? { time: tm.time } : {}),
     ...(tm.window ? { window: tm.window } : {}),
